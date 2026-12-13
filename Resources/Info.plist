@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Riptide</string>
+    <key>CFBundleDisplayName</key><string>Riptide</string>
+    <key>CFBundleIdentifier</key><string>io.github.ivansandev.riptide</string>
+    <key>CFBundleExecutable</key><string>Riptide</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSSupportsAutomaticTermination</key><false/>
+    <key>NSSupportsSuddenTermination</key><false/>
+    <key>SUFeedURL</key><string>https://github.com/ivansandev/riptide/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>HW4T0JEI57iSDaQxx8RyeJSlYKHIX6IS5dwbqBH5xlA=</string>
+    <key>SUEnableAutomaticChecks</key><true/>
+    <key>SUEnableSystemProfiling</key><false/>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Ivan Sandev. MIT License.</string>
+</dict>
+</plist>

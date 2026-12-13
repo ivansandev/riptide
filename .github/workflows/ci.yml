@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - name: Test
+        run: swift test
+      - name: Build app (unsigned)
+        run: RIPTIDE_UNIVERSAL=1 Scripts/build-app.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Riptide-unsigned
+          path: build/Riptide.app
+          retention-days: 7

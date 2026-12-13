@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in Riptide doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Riptide version (General › Updates), macOS version, and Mac model.
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options: [2.4G receiver, USB cable]
+  - type: textarea
+    id: status
+    attributes:
+      label: riptidectl status
+      description: Quit Riptide, then run `/Applications/Riptide.app/Contents/MacOS/riptidectl status` and paste the output.
+      render: text
