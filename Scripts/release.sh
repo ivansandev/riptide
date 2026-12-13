@@ -63,8 +63,11 @@ spctl --assess --type open --context context:primary-signature --verbose "$DMG"
 echo "==> Signing the update"
 SIGNATURE=$("$SPARKLE_BIN/sign_update" --ed-key-file "$ED_KEY" "$DMG")
 # Release notes: this version's CHANGELOG section as simple HTML.
-NOTES=$(awk -v v="## $VERSION" '$0==v {on=1; next} /^## / {on=0} on' CHANGELOG.md \
-    | sed -E 's/&/\&amp;/g; s/</\&lt;/g; s/^- (.*)/<li>\1<\/li>/; /^[[:space:]]*$/d; /^<li>/!s/(.+)/<p>\1<\/p>/')
+SECTION=$(awk -v v="## $VERSION" '$0==v {on=1; next} /^## / {on=0} on' CHANGELOG.md | sed -E 's/&/\&amp;/g; s/</\&lt;/g')
+PARAS=$(printf '%s\n' "$SECTION" | grep -vE '^- |^[[:space:]]*$' | sed -E 's/(.+)/<p>\1<\/p>/' || true)
+ITEMS=$(printf '%s\n' "$SECTION" | grep -E '^- ' | sed -E 's/^- (.*)/<li>\1<\/li>/' || true)
+NOTES="$PARAS"
+[ -n "$ITEMS" ] && NOTES="$NOTES<ul>$ITEMS</ul>"
 cat > "$OUT/appcast.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
@@ -78,7 +81,7 @@ cat > "$OUT/appcast.xml" <<EOF
       <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <sparkle:fullReleaseNotesLink>https://github.com/$REPO/releases/tag/v$VERSION</sparkle:fullReleaseNotesLink>
-      <description><![CDATA[<ul>$NOTES</ul>]]></description>
+      <description><![CDATA[$NOTES]]></description>
       <enclosure url="https://github.com/$REPO/releases/download/v$VERSION/Riptide-$VERSION.dmg"
                  type="application/octet-stream" $SIGNATURE />
     </item>
