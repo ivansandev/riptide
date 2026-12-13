@@ -95,7 +95,7 @@ final class ProtocolTests: XCTestCase {
 
     func testActionsRoundTripThroughBytes() {
         let actions: [ButtonAction] = [.disabled, .leftClick, .doubleClick, .scrollDown, .dpiUp, .media(.playPause),
-                                       .key([.command, .shift], usage: 0x1D), .raw(0x3C, 0, 0), .raw(0x10, 0, 3)]
+                                       .key([.command, .shift], usage: 0x1D), .modeKey, .raw(0x3B, 0, 0), .raw(0x10, 0, 3)]
         for action in actions { XCTAssertEqual(ButtonAction(bytes: action.bytes), action) }
     }
 
