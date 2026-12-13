@@ -228,6 +228,12 @@ struct GestureRecognizer {
     private var last: GestureDirection?
     private var lastTime = 0.0
 
+    init(threshold: Double = 50, repeats: Bool = true, cooldown: Double = 0.18) {
+        self.threshold = threshold
+        self.repeats = repeats
+        self.cooldown = cooldown
+    }
+
     mutating func begin() {
         isActive = true
         travel = .zero
