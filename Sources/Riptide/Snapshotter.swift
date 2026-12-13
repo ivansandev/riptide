@@ -22,6 +22,7 @@ enum Snapshotter {
 
             let panel = MenuBarPanel()
                 .environmentObject(model).environmentObject(preferences).environmentObject(navigator)
+                .environmentObject(Updater())
                 .background(Color(nsColor: .windowBackgroundColor))
             await render(panel, to: directory.appendingPathComponent("menubar.png"))
 

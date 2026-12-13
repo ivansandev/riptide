@@ -20,6 +20,7 @@ struct MenuBarPanel: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var preferences: Preferences
     @EnvironmentObject private var navigator: Navigator
+    @EnvironmentObject private var updater: Updater
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismiss) private var dismiss
 
@@ -87,6 +88,17 @@ struct MenuBarPanel: View {
                     dismiss()
                 }
                 Spacer()
+                if updater.isAvailable {
+                    Button {
+                        dismiss()
+                        updater.checkForUpdates()
+                    } label: {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                    }
+                    .help("Check for Updates")
+                    .accessibilityLabel("Check for Updates")
+                    .disabled(!updater.canCheck)
+                }
                 Button("Quit") { NSApp.terminate(nil) }
             }
             .buttonStyle(.borderless)

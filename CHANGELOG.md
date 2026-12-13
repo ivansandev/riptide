@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Check for updates straight from the menu bar panel, without opening the main window
+
 ## 1.0.0
 
 First public release.
