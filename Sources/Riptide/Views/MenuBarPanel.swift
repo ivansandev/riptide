@@ -73,6 +73,13 @@ struct MenuBarPanel: View {
                 }
             }
 
+            if model.onBluetooth {
+                Text("DPI and polling rate can be changed only over 2.4G or the USB cable.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             VStack(spacing: 8) {
                 switchRow("Smooth Scrolling", isOn: $preferences.scroll.enabled)
                 switchRow("Gestures", isOn: $preferences.gestures.enabled)

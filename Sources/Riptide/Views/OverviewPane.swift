@@ -14,12 +14,12 @@ struct OverviewPane: View {
                 hero
                 LazyVGrid(columns: columns, spacing: 14) {
                     tile(.sensitivity, value: model.isReady ? (model.dpi.activeDPI.map { "\($0) DPI" } ?? "—") : "—",
-                         detail: model.isReady ? "Stage \(model.dpi.activeStage + 1) of \(model.dpi.stages.count)" : "Unavailable")
+                         detail: model.isReady ? "Stage \(model.dpi.activeStage + 1) of \(model.dpi.stages.count)" : unavailable)
                     tile(.sensitivity, title: "Polling Rate", symbol: "waveform.path", tint: .pink,
-                         value: model.isReady ? "\(model.pollingRate.rawValue) Hz" : "—",
-                         detail: model.isReady ? "\(1000 / model.pollingRate.rawValue) ms between reports" : "Unavailable")
+                         value: model.isReady ? "\(model.pollingRate.rawValue) Hz" : (model.onBluetooth ? "~125 Hz" : "—"),
+                         detail: model.isReady ? "\(1000 / model.pollingRate.rawValue) ms between reports" : (model.onBluetooth ? "Fixed by Bluetooth" : "Unavailable"))
                     tile(.buttons, value: model.isReady ? customizedDescription : "—",
-                         detail: model.isReady ? "Stored on the mouse" : "Unavailable")
+                         detail: model.isReady ? "Stored on the mouse" : unavailable)
                     tile(.scrolling, value: preferences.scroll.enabled ? "Smooth" : "Standard",
                          detail: preferences.scroll.reverse ? "Direction reversed" : "Default direction")
                 }
@@ -29,6 +29,8 @@ struct OverviewPane: View {
             .frame(maxWidth: .infinity)
         }
     }
+
+    private var unavailable: String { model.onBluetooth ? "Change over 2.4G or cable" : "Unavailable" }
 
     private var customizedDescription: String {
         let changed = PhysicalButton.allCases.filter { model.buttons[$0] != $0.factoryAction }.count
@@ -72,7 +74,8 @@ struct OverviewPane: View {
     }
 
     private var connectionSymbol: String {
-        switch model.link {
+        if model.onBluetooth { return "antenna.radiowaves.left.and.right" }
+        return switch model.link {
         case .ready(.wired), .waiting(.wired): "cable.connector"
         case .ready(.wireless): "dot.radiowaves.left.and.right"
         default: "antenna.radiowaves.left.and.right.slash"
@@ -80,7 +83,10 @@ struct OverviewPane: View {
     }
 
     private var waitingHint: String {
-        switch model.link {
+        if model.onBluetooth {
+            return "Connected over Bluetooth, which reports about 125 times a second. Settings can be changed only over 2.4G or the USB cable."
+        }
+        return switch model.link {
         case .noReceiver: "Plug in the 2.4G receiver or USB cable to get started."
         default: "Switch the mouse to 2.4G and click a button to wake it."
         }
@@ -130,6 +136,9 @@ struct OverviewPane: View {
 
     private var batteryCaption: String {
         if model.battery != nil { return "Battery" }
+        if model.onBluetooth {
+            return model.bluetooth.accessDenied ? "Allow Bluetooth access in Privacy & Security" : "Reading battery…"
+        }
         if case .ready(.wired) = model.link { return "Charging over USB" }
         return "Battery unavailable"
     }

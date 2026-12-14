@@ -24,7 +24,8 @@ final class AppModel: ObservableObject {
 
     @Published private(set) var link: Link = .noReceiver
     @Published private(set) var info: DeviceInfo?
-    @Published private(set) var battery: Int?
+    /// Battery as reported through the receiver.
+    @Published private(set) var receiverBattery: Int?
     @Published private(set) var sync: Sync = .idle
     /// Smooth scrolling or gestures are on but macOS has not granted Accessibility access.
     @Published private(set) var needsAccessibility = false
@@ -52,6 +53,8 @@ final class AppModel: ObservableObject {
     private let gestures = GestureEngine()
     private let notifier = BatteryNotifier()
     private let overlay = DPIOverlay()
+    /// The same mouse when it is switched to Bluetooth instead of 2.4G.
+    let bluetooth = BluetoothMouse()
 
     private var connection: Connection?
     private var loaded = false
@@ -67,6 +70,13 @@ final class AppModel: ObservableObject {
     private var cancellables: Set<AnyCancellable> = []
 
     var isReady: Bool { if case .ready = link { true } else { false } }
+
+    /// Connected over Bluetooth, where only the battery can be read; settings
+    /// need the receiver or the cable.
+    var onBluetooth: Bool { bluetooth.isConnected && !isReady }
+
+    /// Battery from whichever link the mouse is using.
+    var battery: Int? { receiverBattery ?? (bluetooth.isConnected ? bluetooth.battery : nil) }
 
     /// One-line summary of internal state for logs and test failures.
     var debugState: String {
@@ -87,6 +97,19 @@ final class AppModel: ObservableObject {
         }
         device.transport.start()
         notifier.requestAuthorization()
+
+        bluetooth.objectWillChange
+            .sink { [weak self] in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        bluetooth.$battery
+            .compactMap { $0 }
+            .sink { [weak self] level in
+                guard let self, self.receiverBattery == nil else { return }
+                self.notifier.update(percent: level, threshold: self.preferences.general.lowBatteryThreshold,
+                                     enabled: self.preferences.general.lowBatteryAlerts)
+            }
+            .store(in: &cancellables)
+        bluetooth.start()
 
         gestures.onGesture = { [weak self] direction, action in
             MainActor.assumeIsolated { self?.gestureRan(direction, action) }
@@ -116,7 +139,7 @@ final class AppModel: ObservableObject {
             load()
         } else {
             link = .noReceiver
-            battery = nil
+            receiverBattery = nil
             batteryFilter.reset()
             info = nil
         }
@@ -152,7 +175,7 @@ final class AppModel: ObservableObject {
             case .failure:
                 loaded = false
                 link = .waiting(connection)
-                battery = nil
+                receiverBattery = nil
                 batteryFilter.reset()
             }
         }
@@ -164,7 +187,7 @@ final class AppModel: ObservableObject {
             lastStatus = Date()
             contact.reset()
             let level = batteryFilter.add(percent)
-            battery = level
+            receiverBattery = level
             notifier.update(percent: level, threshold: preferences.general.lowBatteryThreshold,
                             enabled: preferences.general.lowBatteryAlerts)
             if !loaded { load() }
@@ -310,7 +333,8 @@ final class AppModel: ObservableObject {
     }
 
     var connectionDescription: String {
-        switch link {
+        if onBluetooth { return "Bluetooth" }
+        return switch link {
         case .noReceiver: "Not Connected"
         case .waiting(.wireless): "Looking for Mouse…"
         case .waiting(.wired): "Connecting…"

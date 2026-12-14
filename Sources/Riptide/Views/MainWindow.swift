@@ -51,7 +51,7 @@ private struct SidebarStatus: View {
     var body: some View {
         HStack(spacing: 8) {
             Circle()
-                .fill(model.isReady ? Color.green : Color.secondary.opacity(0.5))
+                .fill(model.isReady || model.onBluetooth ? Color.green : Color.secondary.opacity(0.5))
                 .frame(width: 7, height: 7)
             Text(model.connectionDescription)
                 .lineLimit(1)

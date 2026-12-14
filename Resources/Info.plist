@@ -17,6 +17,7 @@
     <key>NSHighResolutionCapable</key><true/>
     <key>NSSupportsAutomaticTermination</key><false/>
     <key>NSSupportsSuddenTermination</key><false/>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>Riptide reads your Attack Shark R1's battery level when the mouse is connected over Bluetooth.</string>
     <key>SUFeedURL</key><string>https://github.com/ivansandev/riptide/releases/latest/download/appcast.xml</string>
     <key>SUPublicEDKey</key><string>HW4T0JEI57iSDaQxx8RyeJSlYKHIX6IS5dwbqBH5xlA=</string>
     <key>SUEnableAutomaticChecks</key><true/>

@@ -18,6 +18,9 @@ software and adds the things a Mac expects from a mouse.
   Control or App Exposé, switch Spaces, or send any shortcut; a plain click still goes back
 - **Menu bar** – quick DPI and polling-rate switching; an on-screen readout when the DPI button is pressed
 
+- **Bluetooth** – recognises the mouse in Bluetooth mode and shows its battery; smooth scrolling
+  and gestures work there too
+
 Everything except smooth scrolling and gestures is stored on the mouse itself, so it keeps working on
 other computers and when Riptide is not running.
 
@@ -55,6 +58,17 @@ The receiver serves one program at a time, so quit Riptide (and the vendor app) 
 - **Accessibility** – only for smooth scrolling, wheel reversal and gestures, which rewrite mouse events
   as they arrive. macOS asks the first time you switch the feature on.
 - **Notifications** – for the low-battery alert.
+- **Bluetooth** – only if you use the mouse in Bluetooth mode, to read its battery level.
+
+### Bluetooth mode
+
+Over Bluetooth the R1 identifies itself as `R1mouse1` (borrowing Microsoft's vendor ID `045e:0040`)
+and offers no configuration channel: its HID descriptor has no feature reports, and its only vendor
+GATT service (`FEE0`) is a leftover demo from the radio SDK. Settings therefore have to be changed
+over 2.4G or the cable; the mouse keeps them when it switches to Bluetooth. Bluetooth Low Energy
+also caps the report rate: the R1 reports every 8 ms (about 125 Hz), close to the protocol's 7.5 ms
+minimum, so use the receiver for 500–1000 Hz. The mouse also exposes TI's over-the-air firmware
+update service (`F000FFC0-…`); Riptide never touches it.
 
 Talking to the mouse needs no permission: the app opens only the receiver's vendor HID
 collection, never its keyboard or pointer interfaces.

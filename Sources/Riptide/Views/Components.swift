@@ -207,12 +207,31 @@ struct AccessibilityBanner: View {
     }
 }
 
+/// Shown in place of the settings panes while the mouse is on Bluetooth.
+struct BluetoothNotice: View {
+    var body: some View {
+        ContentUnavailableView {
+            Label("Connected over Bluetooth", systemImage: "antenna.radiowaves.left.and.right")
+        } description: {
+            Text("Over Bluetooth the R1 only reports its battery. To change DPI, polling rate, buttons or power settings, switch the mouse to 2.4G with the receiver plugged in, or connect the USB cable. The mouse keeps those settings when you switch back.")
+        }
+    }
+}
+
 /// Wraps a pane that only makes sense with a mouse attached.
 struct DeviceGate<Content: View>: View {
     @EnvironmentObject private var model: AppModel
     @ViewBuilder var content: Content
 
     var body: some View {
+        if model.onBluetooth {
+            BluetoothNotice()
+        } else {
+            gated
+        }
+    }
+
+    @ViewBuilder private var gated: some View {
         switch model.link {
         case .ready:
             content
